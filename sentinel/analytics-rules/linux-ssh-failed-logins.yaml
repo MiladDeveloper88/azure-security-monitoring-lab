@@ -1,0 +1,22 @@
+id: linux-ssh-failed-logins
+name: Linux SSH Repeated Failed Logins
+severity: Medium
+query_file: ../../kql/linux-ssh-failed-logins.kql
+query_frequency: PT1H
+query_period: PT6H
+trigger_operator: GreaterThan
+trigger_threshold: 0
+tactics:
+  - CredentialAccess
+techniques:
+  - T1110
+description: Detects repeated failed SSH authentication attempts from the same source IP against a Linux host.
+entity_mappings:
+  - entity_type: Host
+    field_mappings:
+      - identifier: HostName
+        column_name: Computer
+  - entity_type: IP
+    field_mappings:
+      - identifier: Address
+        column_name: SourceIp

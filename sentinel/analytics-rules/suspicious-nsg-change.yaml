@@ -1,0 +1,23 @@
+id: suspicious-nsg-change
+name: Potentially Risky NSG Rule Change
+severity: High
+query_file: ../../kql/azure-activity-suspicious-nsg-change.kql
+query_frequency: PT1H
+query_period: P1D
+trigger_operator: GreaterThan
+trigger_threshold: 0
+tactics:
+  - DefenseEvasion
+  - InitialAccess
+techniques:
+  - T1562
+description: Detects network security rule changes that may expose SSH, RDP, or broad inbound access.
+entity_mappings:
+  - entity_type: Account
+    field_mappings:
+      - identifier: Name
+        column_name: Caller
+  - entity_type: IP
+    field_mappings:
+      - identifier: Address
+        column_name: CallerIpAddress

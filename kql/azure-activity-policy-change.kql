@@ -1,0 +1,15 @@
+// Detect Azure Policy assignment and definition changes.
+// Table requirement: AzureActivity.
+// Use case: Azure Policy changes can weaken guardrails or hide insecure configurations.
+
+let lookback = 7d;
+AzureActivity
+| where TimeGenerated > ago(lookback)
+| where OperationNameValue has_any (
+    "Microsoft.Authorization/policyAssignments/write",
+    "Microsoft.Authorization/policyAssignments/delete",
+    "Microsoft.Authorization/policyDefinitions/write",
+    "Microsoft.Authorization/policyDefinitions/delete"
+)
+| project TimeGenerated, Caller, CallerIpAddress, OperationNameValue, ActivityStatusValue, ResourceGroup, ResourceId, CorrelationId
+| order by TimeGenerated desc

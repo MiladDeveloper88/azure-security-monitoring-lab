@@ -1,0 +1,23 @@
+id: successful-login-after-failures
+name: Successful Login After Multiple Failures
+severity: High
+query_file: ../../kql/successful-login-after-failures.kql
+query_frequency: PT1H
+query_period: PT12H
+trigger_operator: GreaterThan
+trigger_threshold: 0
+tactics:
+  - CredentialAccess
+  - InitialAccess
+techniques:
+  - T1110
+description: Identifies accounts with successful sign-in activity after repeated failures from the same IP address.
+entity_mappings:
+  - entity_type: Account
+    field_mappings:
+      - identifier: FullName
+        column_name: UserPrincipalName
+  - entity_type: IP
+    field_mappings:
+      - identifier: Address
+        column_name: IPAddress

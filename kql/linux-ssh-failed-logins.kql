@@ -1,0 +1,15 @@
+// Detect repeated failed SSH login attempts from Linux Syslog.
+// Table requirement: Syslog.
+// Use case: Identify brute-force-like activity against a Linux lab VM you own.
+
+let lookback = 6h;
+let threshold = 5;
+Syslog
+| where TimeGenerated > ago(lookback)
+| where Facility in ("auth", "authpriv") or ProcessName =~ "sshd"
+| where SyslogMessage has_any ("Failed password", "Invalid user", "authentication failure")
+| extend SourceIp = extract(@"from\s+([0-9]{1,3}(?:\.[0-9]{1,3}){3})", 1, SyslogMessage)
+| extend UserName = extract(@"for(?: invalid user)?\s+([^\s]+)", 1, SyslogMessage)
+| summarize FailedAttempts=count(), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated), Users=make_set(UserName, 20) by Computer, SourceIp
+| where FailedAttempts >= threshold
+| order by FailedAttempts desc, LastSeen desc

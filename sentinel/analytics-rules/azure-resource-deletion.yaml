@@ -1,0 +1,18 @@
+id: azure-resource-deletion
+name: Azure Resource Deletion Activity
+severity: Medium
+query_file: ../../kql/azure-activity-resource-deletion.kql
+query_frequency: PT1H
+query_period: P1D
+trigger_operator: GreaterThan
+trigger_threshold: 0
+tactics:
+  - Impact
+techniques:
+  - T1485
+description: Detects Azure resource deletion operations that should be reviewed for authorization and change-control context.
+entity_mappings:
+  - entity_type: Account
+    field_mappings:
+      - identifier: Name
+        column_name: Caller

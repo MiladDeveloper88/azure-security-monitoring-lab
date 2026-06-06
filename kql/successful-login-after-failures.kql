@@ -1,0 +1,20 @@
+// Detect successful authentication after repeated failures.
+// Table requirement: SigninLogs.
+// Use case: Possible successful password spray, credential stuffing, or user password guessing.
+
+let lookback = 12h;
+let failureThreshold = 5;
+let failed = SigninLogs
+| where TimeGenerated > ago(lookback)
+| where ResultType != 0
+| summarize FailedCount=count(), FirstFailure=min(TimeGenerated), LastFailure=max(TimeGenerated) by UserPrincipalName, IPAddress;
+let success = SigninLogs
+| where TimeGenerated > ago(lookback)
+| where ResultType == 0
+| summarize SuccessfulCount=count(), FirstSuccess=min(TimeGenerated), LastSuccess=max(TimeGenerated), Apps=make_set(AppDisplayName, 10) by UserPrincipalName, IPAddress;
+failed
+| join kind=inner success on UserPrincipalName, IPAddress
+| where FailedCount >= failureThreshold
+| where FirstSuccess > FirstFailure
+| project UserPrincipalName, IPAddress, FailedCount, SuccessfulCount, FirstFailure, LastFailure, FirstSuccess, LastSuccess, Apps
+| order by FailedCount desc, LastSuccess desc

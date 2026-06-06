@@ -1,0 +1,7 @@
+id: azure-admin-activity-hunt
+name: Azure Administrator Activity Hunt
+query_file: ../../kql/azure-activity-resource-deletion.kql
+description: Review high-risk Azure admin activity such as delete operations and control-plane changes.
+tactics:
+  - Impact
+  - DefenseEvasion

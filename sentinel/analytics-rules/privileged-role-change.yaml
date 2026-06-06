@@ -1,0 +1,19 @@
+id: privileged-role-change
+name: Privileged Role Change
+severity: High
+query_file: ../../kql/privileged-role-change.kql
+query_frequency: PT1H
+query_period: P7D
+trigger_operator: GreaterThan
+trigger_threshold: 0
+tactics:
+  - Persistence
+  - PrivilegeEscalation
+techniques:
+  - T1098
+description: Detects privileged role assignment and removal events in Microsoft Entra audit logs.
+entity_mappings:
+  - entity_type: Account
+    field_mappings:
+      - identifier: FullName
+        column_name: InitiatedByUser

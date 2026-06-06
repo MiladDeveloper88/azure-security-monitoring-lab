@@ -1,0 +1,10 @@
+// Detect public IP address creation.
+// Table requirement: AzureActivity.
+// Use case: Public IP creation can indicate new exposure to the internet.
+
+let lookback = 24h;
+AzureActivity
+| where TimeGenerated > ago(lookback)
+| where OperationNameValue has "Microsoft.Network/publicIPAddresses/write"
+| project TimeGenerated, Caller, CallerIpAddress, ResourceGroup, ResourceId, ActivityStatusValue, CorrelationId
+| order by TimeGenerated desc

@@ -1,0 +1,21 @@
+// Detect high-severity security alerts from Defender for Cloud / Sentinel.
+// Table requirement: SecurityAlert.
+// Use case: Triage high-severity alerts and document impacted entities.
+
+let lookback = 7d;
+SecurityAlert
+| where TimeGenerated > ago(lookback)
+| where AlertSeverity =~ "High"
+| project
+    TimeGenerated,
+    AlertName,
+    AlertSeverity,
+    ProviderName,
+    VendorName,
+    ProductName,
+    CompromisedEntity,
+    Description,
+    RemediationSteps,
+    Entities,
+    SystemAlertId
+| order by TimeGenerated desc

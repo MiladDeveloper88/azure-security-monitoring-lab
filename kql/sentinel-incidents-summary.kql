@@ -1,0 +1,9 @@
+// Summarize Microsoft Sentinel incidents.
+// Table requirement: SecurityIncident.
+// Use case: Show incident volume by severity, status, and owner.
+
+let lookback = 30d;
+SecurityIncident
+| where TimeGenerated > ago(lookback)
+| summarize IncidentCount=count(), LatestIncident=max(TimeGenerated) by Severity, Status, Owner=tostring(Owner.assignedTo)
+| order by IncidentCount desc

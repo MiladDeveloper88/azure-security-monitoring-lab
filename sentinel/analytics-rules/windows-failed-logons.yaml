@@ -1,0 +1,22 @@
+id: windows-failed-logons
+name: Windows Repeated Failed Logons
+severity: Medium
+query_file: ../../kql/windows-failed-logons.kql
+query_frequency: PT1H
+query_period: PT6H
+trigger_operator: GreaterThan
+trigger_threshold: 0
+tactics:
+  - CredentialAccess
+techniques:
+  - T1110
+description: Detects repeated Windows Event ID 4625 failed logon attempts by account, host, and IP address.
+entity_mappings:
+  - entity_type: Account
+    field_mappings:
+      - identifier: Name
+        column_name: Account
+  - entity_type: Host
+    field_mappings:
+      - identifier: HostName
+        column_name: Computer

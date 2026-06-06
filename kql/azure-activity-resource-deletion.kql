@@ -1,0 +1,20 @@
+// Detect Azure resource deletion operations.
+// Table requirement: AzureActivity.
+// Use case: A deletion may be normal change activity or suspicious destructive activity.
+
+let lookback = 24h;
+AzureActivity
+| where TimeGenerated > ago(lookback)
+| where OperationNameValue has_cs "/delete" or OperationName has_cs "delete"
+| project
+    TimeGenerated,
+    Caller,
+    CallerIpAddress,
+    ResourceGroup,
+    ResourceProviderValue,
+    ResourceId,
+    OperationNameValue,
+    ActivityStatusValue,
+    CategoryValue,
+    CorrelationId
+| order by TimeGenerated desc

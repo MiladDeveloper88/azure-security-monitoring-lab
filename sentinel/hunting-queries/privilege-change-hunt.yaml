@@ -1,0 +1,7 @@
+id: privilege-change-hunt
+name: Privilege Change Hunt
+query_file: ../../kql/privileged-role-change.kql
+description: Review role management activity for unexpected privileged assignments or removals.
+tactics:
+  - Persistence
+  - PrivilegeEscalation

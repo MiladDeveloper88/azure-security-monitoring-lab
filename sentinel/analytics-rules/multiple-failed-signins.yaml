@@ -1,0 +1,22 @@
+id: multiple-failed-signins
+name: Multiple Failed Entra ID Sign-ins
+severity: Medium
+query_file: ../../kql/multiple-failed-signins.kql
+query_frequency: PT1H
+query_period: PT6H
+trigger_operator: GreaterThan
+trigger_threshold: 0
+tactics:
+  - CredentialAccess
+techniques:
+  - T1110
+description: Detects repeated failed Microsoft Entra ID sign-in attempts grouped by user and IP address.
+entity_mappings:
+  - entity_type: Account
+    field_mappings:
+      - identifier: FullName
+        column_name: UserPrincipalName
+  - entity_type: IP
+    field_mappings:
+      - identifier: Address
+        column_name: IPAddress

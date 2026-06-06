@@ -1,0 +1,18 @@
+// Detect repeated Windows failed logons.
+// Table requirement: SecurityEvent.
+// Event ID 4625 = failed account logon.
+
+let lookback = 6h;
+let threshold = 10;
+SecurityEvent
+| where TimeGenerated > ago(lookback)
+| where EventID == 4625
+| summarize
+    FailedLogons=count(),
+    FirstSeen=min(TimeGenerated),
+    LastSeen=max(TimeGenerated),
+    Workstations=make_set(WorkstationName, 10),
+    LogonTypes=make_set(LogonType, 10)
+  by Account, IpAddress, Computer
+| where FailedLogons >= threshold
+| order by FailedLogons desc, LastSeen desc

@@ -1,0 +1,24 @@
+// Detect privileged role assignment or removal events.
+// Table requirement: AuditLogs.
+// Use case: Review changes to privileged roles for admin-account takeover or unauthorized elevation.
+
+let lookback = 7d;
+AuditLogs
+| where TimeGenerated > ago(lookback)
+| where Category =~ "RoleManagement"
+| where OperationName has_any ("Add member to role", "Remove member from role", "Add eligible member", "Add scoped member")
+| extend InitiatedByUser = tostring(InitiatedBy.user.userPrincipalName)
+| extend InitiatedByApp = tostring(InitiatedBy.app.displayName)
+| extend Target = tostring(TargetResources[0].userPrincipalName)
+| extend RoleName = tostring(TargetResources[0].modifiedProperties[0].newValue)
+| project
+    TimeGenerated,
+    OperationName,
+    Result,
+    InitiatedByUser,
+    InitiatedByApp,
+    Target,
+    RoleName,
+    CorrelationId,
+    ActivityDateTime
+| order by TimeGenerated desc

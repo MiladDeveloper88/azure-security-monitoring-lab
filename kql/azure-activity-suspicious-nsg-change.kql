@@ -1,0 +1,23 @@
+// Detect Network Security Group rule changes that may expose management ports.
+// Table requirement: AzureActivity.
+// Use case: Alert when security rules are written/created on NSGs, then investigate ports and source ranges in the Activity Log details.
+
+let lookback = 24h;
+AzureActivity
+| where TimeGenerated > ago(lookback)
+| where OperationNameValue has "Microsoft.Network/networkSecurityGroups/securityRules/write"
+   or OperationNameValue has "Microsoft.Network/networkSecurityGroups/write"
+| extend RawProperties = tostring(Properties)
+| extend IsPotentiallyRisky = iff(RawProperties has_any ("3389", "22", "0.0.0.0", "Internet", "*"), true, false)
+| project
+    TimeGenerated,
+    Caller,
+    CallerIpAddress,
+    ResourceGroup,
+    ResourceId,
+    OperationNameValue,
+    ActivityStatusValue,
+    IsPotentiallyRisky,
+    RawProperties,
+    CorrelationId
+| order by TimeGenerated desc

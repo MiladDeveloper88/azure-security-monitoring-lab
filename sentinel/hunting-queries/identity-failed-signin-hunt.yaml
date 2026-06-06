@@ -1,0 +1,6 @@
+id: identity-failed-signin-hunt
+name: Identity Failed Sign-in Hunt
+query_file: ../../kql/multiple-failed-signins.kql
+description: Hunt for repeated failed sign-ins from a common IP, account, or application.
+tactics:
+  - CredentialAccess

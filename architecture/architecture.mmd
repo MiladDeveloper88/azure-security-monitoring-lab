@@ -1,0 +1,14 @@
+flowchart LR
+    GH[GitHub Repository\nKQL + Bicep + Docs + CI] --> CI[GitHub Actions\nValidate KQL]
+    GH --> Deploy[Deploy Scripts\nAzure CLI / PowerShell]
+    Deploy --> RG[Azure Resource Group]
+    RG --> LAW[Log Analytics Workspace]
+    LAW --> Sentinel[Microsoft Sentinel]
+    AzureActivity[Azure Activity Logs] --> LAW
+    Defender[Defender for Cloud Alerts] --> LAW
+    Windows[Windows SecurityEvent] --> LAW
+    Linux[Linux Syslog] --> LAW
+    Sentinel --> Rules[Analytics Rules]
+    Rules --> Incidents[Incidents + Alerts]
+    Incidents --> Findings[Investigation Findings\nScreenshots + Reports]
+    Findings --> Resume[Portfolio / Resume / Interview Story]
